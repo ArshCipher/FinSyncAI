@@ -1,43 +1,35 @@
-# FinSync AI - Loan Assistant Chatbot
+# FinSync AI
 
-A modern, minimal single-page web application for a multi-agent loan chatbot powered by React, TypeScript, Vite, and Tailwind CSS.
+Single-page multi-agent loan assistant web application built with React, TypeScript, Vite, and Tailwind CSS.
 
-## 🚀 Features
+## Features
 
-- **Clean UI/UX**: Modern design with light theme, subtle gradients, and card-style chat interface
-- **Multi-Agent Architecture**: Visual indicators for different agents (Sales, Verification, Underwriting, Sanction)
-- **Responsive Design**: Works seamlessly on desktop and mobile devices
-- **Real-time Chat**: Smooth scrolling, typing indicators, and message timestamps
-- **Quick Actions**: Pre-defined buttons for common queries
-- **Easy Backend Integration**: Simple API stub ready for Groq API connection
+- Card-based chat interface with responsive desktop and mobile layout
+- Multi-agent role tagging for Sales, Verification, Underwriting, and Sanction workflows
+- Auto-scrolling chat history, typing indicators, timestamps, and quick-action buttons
+- Backend proxy configured at `/api/chat` for connecting an Express + Groq server
 
-## 📋 Prerequisites
+## Prerequisites
 
 - Node.js 16+ and npm
 
-## 🛠️ Installation
+## Setup
 
-1. Install dependencies:
 ```bash
+git clone https://github.com/ArshCipher/FinSyncAI.git
+cd FinSyncAI
 npm install
-```
-
-2. Start the development server:
-```bash
 npm run dev
 ```
 
-3. Open your browser and navigate to `http://localhost:3000`
+Open `http://localhost:3000` in your browser.
 
-## 🔌 Backend Integration
+## Backend Integration
 
-The app is configured to communicate with a backend API at `/api/chat`. Here's how to connect your Groq-powered backend:
+The frontend sends chat history to `POST /api/chat`. Vite proxies `/api` requests to `http://localhost:5000` in development.
 
-### API Endpoint Structure
+### Request Format
 
-**Endpoint**: `POST /api/chat`
-
-**Request Body**:
 ```json
 {
   "messages": [
@@ -47,17 +39,16 @@ The app is configured to communicate with a backend API at `/api/chat`. Here's h
 }
 ```
 
-**Expected Response**:
+### Expected Response
+
 ```json
 {
-  "reply": "I'd be happy to help you check your loan eligibility...",
+  "reply": "I can help check your loan eligibility...",
   "agent": "sales"
 }
 ```
 
-### Setting Up Groq Backend (Example)
-
-Create a simple Express server (`server.js`):
+### Example Express + Groq Server (`server.js`)
 
 ```javascript
 import express from 'express';
@@ -71,7 +62,7 @@ app.use(express.json());
 app.post('/api/chat', async (req, res) => {
   try {
     const { messages } = req.body;
-    
+
     const completion = await groq.chat.completions.create({
       messages,
       model: 'llama-3.1-70b-versatile',
@@ -81,7 +72,7 @@ app.post('/api/chat', async (req, res) => {
 
     res.json({
       reply: completion.choices[0]?.message?.content || 'No response',
-      agent: 'master', // You can implement logic to determine which agent responded
+      agent: 'master',
     });
   } catch (error) {
     console.error('Groq API error:', error);
@@ -92,25 +83,23 @@ app.post('/api/chat', async (req, res) => {
 app.listen(5000, () => console.log('Backend running on port 5000'));
 ```
 
-The Vite dev server is already configured to proxy `/api` requests to `http://localhost:5000`.
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-EYTECHBanking/
+FinSyncAI/
 ├── src/
 │   ├── api/
-│   │   └── chat.ts          # API integration layer
+│   │   └── chat.ts            # API client
 │   ├── components/
-│   │   ├── ChatInput.tsx    # Message input with auto-resize
-│   │   ├── ChatWindow.tsx   # Chat history display
-│   │   ├── MessageBubble.tsx # Individual message component
-│   │   └── Sidebar.tsx      # Branding and features panel
+│   │   ├── ChatInput.tsx      # Auto-resizing input box
+│   │   ├── ChatWindow.tsx     # Chat history view
+│   │   ├── MessageBubble.tsx  # Message item with agent badge
+│   │   └── Sidebar.tsx        # App info and quick panel
 │   ├── types/
-│   │   └── index.ts         # TypeScript interfaces
-│   ├── App.tsx              # Main app container
-│   ├── main.tsx             # React entry point
-│   └── index.css            # Global styles + Tailwind
+│   │   └── index.ts           # TypeScript definitions
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── index.css
 ├── index.html
 ├── package.json
 ├── tailwind.config.js
@@ -118,56 +107,22 @@ EYTECHBanking/
 └── vite.config.ts
 ```
 
-## 🎨 Customization
+## Customization
 
-### Styling
-- Modify `tailwind.config.js` to change color schemes
-- Edit component styles in individual `.tsx` files
-- Global styles in `src/index.css`
+- **Styling:** Update colors in `tailwind.config.js`, global styles in `src/index.css`, or component classes in `.tsx` files.
+- **Agent types:** Extend `AgentType` in `src/types/index.ts`:
+  ```typescript
+  export type AgentType = 'master' | 'sales' | 'verification' | 'underwriting' | 'sanction' | 'custom';
+  ```
+- **Quick actions:** Edit the preset prompts in `src/components/ChatWindow.tsx`.
 
-### Message Types
-Add new agent types in `src/types/index.ts`:
-```typescript
-export type AgentType = 'master' | 'sales' | 'verification' | 'underwriting' | 'sanction' | 'your-new-agent';
-```
+## Scripts
 
-### Quick Actions
-Edit quick action buttons in `src/components/ChatWindow.tsx`
-
-## 🏗️ Build for Production
-
-```bash
-npm run build
-```
-
-The built files will be in the `dist/` directory, ready to deploy to any static hosting service.
-
-## 📝 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
+- `npm run dev` - Start the development server
+- `npm run build` - Build production bundle into `dist/`
+- `npm run preview` - Preview the production build locally
 - `npm run lint` - Run ESLint
 
-## 🎯 Demo Features
+## License
 
-- System message explaining the multi-agent concept
-- Welcome message with quick action buttons
-- Simulated typing indicator
-- Agent tags on assistant messages
-- Timestamp formatting
-- Error handling with user-friendly messages
-- Auto-scroll to latest message
-- Mobile-responsive layout
-
-## 📄 License
-
-This project is for demonstration purposes.
-
-## 🤝 Contributing
-
-This is a hackathon starter template. Feel free to modify and extend as needed!
-
----
-
-**Built with** ⚡ Vite • ⚛️ React • 📘 TypeScript • 🎨 Tailwind CSS
+MIT License. See [LICENSE](LICENSE) for details.
